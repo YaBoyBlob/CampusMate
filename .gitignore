@@ -1,0 +1,5 @@
+data.json
+campusmate.log
+data.damaged-*.json
+backups/
+__pycache__/
