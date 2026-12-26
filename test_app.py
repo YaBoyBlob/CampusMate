@@ -38,8 +38,8 @@ class TempData(unittest.TestCase):
 
 class CloseTests(TempData):
     def test_app_quits_when_the_last_page_closes(self):
-        stopped, saved = threading.Event(), (server.CLOSE_AFTER, server.PHONE)
-        server.CLOSE_AFTER, server.PHONE = 0.2, False
+        stopped, saved = threading.Event(), server.CLOSE_AFTER
+        server.CLOSE_AFTER = 0.2
         try:
             server.page_open("a")
             server.page_open("b")
@@ -51,7 +51,7 @@ class CloseTests(TempData):
             server.page_closed("b", stopped.set)
             self.assertTrue(stopped.wait(2))
         finally:
-            server.CLOSE_AFTER, server.PHONE = saved
+            server.CLOSE_AFTER = saved
 
 
 class AskTests(TempData):
@@ -538,16 +538,15 @@ class ServerTests(TempData):
         self.weather, core.get_weather = core.get_weather, lambda city: WEATHER  # no network in tests
         self.ai = ai.status, ai.generate
         ai.status = lambda: {"running": False, "models": []}  # never the real model in tests
-        self.old = server.PORT, server.PHONE, server.is_local
+        self.old = server.PORT, server.is_local
         self.httpd = server.Server((server.HOST, 0), server.Handler)
         server.PORT = self.httpd.server_address[1]
-        server._failures.clear()
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
 
     def tearDown(self):
         self.httpd.shutdown()
         self.httpd.server_close()
-        server.PORT, server.PHONE, server.is_local = self.old
+        server.PORT, server.is_local = self.old
         core.get_weather = self.weather
         ai.status, ai.generate = self.ai
         super().tearDown()
@@ -558,7 +557,6 @@ class ServerTests(TempData):
             data=json.dumps(body).encode() if body is not None else None, headers=headers or {})
         try:
             with urllib.request.urlopen(request, timeout=10) as reply:
-                self.cookie = reply.headers.get("Set-Cookie", "")
                 return reply.status, json.loads(reply.read())
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read())
@@ -634,28 +632,7 @@ class ServerTests(TempData):
         self.assertEqual(self.call("GET", "classes", headers={"Host": "evil.example"})[0], 403)
         self.assertEqual(self.call("POST", "undo", headers={"Origin": "http://evil.example"})[0], 403)
 
-    def test_a_phone_needs_the_code(self):
-        server.PHONE, server.is_local = True, lambda ip: False  # pretend we are another device
-        self.assertEqual(self.call("GET", "classes")[0], 401)
-        code = server.phone_settings()["code"]
-        wrong = "000000" if code != "000000" else "111111"
-        self.assertEqual(self.call("POST", "login", {"code": wrong})[0], 401)
-        self.assertEqual(self.call("POST", "login", {"code": code})[0], 200)
-        cookie = {"Cookie": self.cookie.split(";")[0]}
-        self.assertEqual(self.call("GET", "classes", headers=cookie)[0], 200)
-        self.assertEqual(self.call("GET", "phone", headers=cookie)[0], 403)
-        self.assertEqual(self.call("POST", "shutdown", {}, headers=cookie)[0], 403)
-        self.assertEqual(self.call("GET", "classes", headers={"Cookie": "campusmate=forged"})[0], 401)
-
-    def test_guessing_the_code_is_slowed_down(self):
-        server.PHONE, server.is_local = True, lambda ip: False
-        code = server.phone_settings()["code"]
-        wrong = "000000" if code != "000000" else "111111"
-        for _ in range(5):
-            self.call("POST", "login", {"code": wrong})
-        self.assertEqual(self.call("POST", "login", {"code": code})[0], 429)
-
-    def test_other_devices_are_refused_without_phone_mode(self):
+    def test_other_devices_are_refused(self):
         server.is_local = lambda ip: False
         self.assertEqual(self.call("GET", "classes")[0], 403)
 
