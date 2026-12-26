@@ -320,7 +320,7 @@ def split_message(message, data, today):
         if day := quick.WHEN.search(part):
             gone = not (day["future"] or day["vague"] or (day["rel"] or "").lower() == "next" or day["today"])
             earlier = day.group() if gone and not quick.PURPOSE.search(part) else ""
-        elif earlier and has(r"\d", part):
+        elif earlier and (has(r"\d", part) or by_pattern(part, data, today)):  # "half an hour" has no digit
             part = f"{part} {earlier}"
         found = by_pattern(part, data, today)
         rows += found or []
