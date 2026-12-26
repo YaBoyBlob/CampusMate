@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f5fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151c" media="(prefers-color-scheme: dark)">
+<title>CampusMate</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f5fa;--card:#fff;--text:#1d2330;--muted:#6b7385;--line:#e4e7ee;--accent:#4f6df5;--soft:#e8ecff;--good:#1f9d63;--bad:#d64545;--warn:#b97a06}
+@media(prefers-color-scheme:dark){:root{--bg:#12151c;--card:#1b2029;--text:#e8ebf2;--muted:#98a1b5;--line:#2b3240;--accent:#7b92ff;--soft:#242c4b;--good:#3ec688;--bad:#ff7070;--warn:#f0b23f}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:200px;background:var(--card);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+h1{margin:0 8px 18px;font-size:21px}h1 span{color:var(--accent)}h3{margin:14px 0 4px;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+nav button{background:none;border:0;border-radius:10px;padding:10px 12px;text-align:left;color:var(--muted);font-weight:600}
+nav button.on{background:var(--soft);color:var(--accent)}
+main{margin-left:200px;padding:22px 24px 40px;max-width:1340px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:14px}
+header b{font-size:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.stack-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.today{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c"}
+.today>:nth-child(1){grid-area:a}.today>:nth-child(2){grid-area:b}.today>:nth-child(3){grid-area:c}
+@media(min-width:920px){.today{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;grid-template-areas:"a c" "b c"}}
+@media(min-width:1260px){.today{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-template-areas:"a b c"}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.card h2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px;font-size:15px}
+.card h2 .muted{font-weight:400;font-size:13px}
+.hero{background:var(--soft);border-radius:16px;padding:18px 22px;margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+#remark,#f-ask{margin:0 0 16px}.hero>div:first-child{flex:1;min-width:240px}.hero .r{text-align:right}.big{font-size:28px;font-weight:700;line-height:1.3}
+.label{color:var(--accent);font-weight:700}
+.muted,small{color:var(--muted)}small{display:block}.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}.nowrap{white-space:nowrap}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}li.past,.finished li{color:var(--muted)}.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.entries li{padding:3px 0;font-size:14px}
+.time{width:44px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.done .dot{background:var(--muted)}.now .dot{background:var(--good)}.next .dot{background:var(--accent)}
+.check{width:20px;height:20px;flex:none;accent-color:var(--good)}
+.goal{padding:12px 0;border-top:1px solid var(--line)}.goal:first-of-type{border-top:0;padding-top:0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tight{margin-top:8px}
+.bar{height:8px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent)}.bar.ok i{background:var(--good)}.bar.over i{background:var(--bad)}
+.link{background:none;border:0;padding:6px 0 0;color:var(--accent);font-weight:600;font-size:14px}.link.warn{color:var(--warn)}
+form{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:flex-end}
+input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;max-width:100%}
+input[type=number]{width:92px}.flex{flex:1;min-width:120px}
+label,.field{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}label.inline{flex-direction:row;align-items:center;gap:6px}
+.btn{font-weight:600;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:10px;padding:8px 16px}
+.ghost{font-size:13px;background:none;border:1px solid var(--line);border-radius:9px;padding:3px 10px}
+.ghost.g{background:var(--good);color:#fff;border-color:var(--good)}.ghost.r{background:var(--bad);color:#fff;border-color:var(--bad)}
+.x{background:none;border:0;color:var(--muted);font-size:17px;padding:4px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 18px}.seg button.on{background:var(--soft);color:var(--accent);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 16px}
+.plot{position:relative;display:flex;align-items:flex-end;gap:2px;height:130px;border-bottom:1px solid var(--line)}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:none;border:0;padding:0}
+.col.sel{background:var(--soft)}.col i{display:block;width:72%;max-width:34px;background:var(--accent);border-radius:4px 4px 0 0}
+.col i.ok{background:var(--good)}.col i.over{background:var(--bad)}.col span{font-size:11px;color:var(--muted);white-space:nowrap}
+.goal-line{position:absolute;left:0;right:0;border-top:2px dashed var(--muted);pointer-events:none}
+.axis{display:flex;gap:2px;margin-top:4px}.axis span{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--muted);white-space:nowrap}
+.hbar{display:grid;grid-template-columns:minmax(0,40%) 1fr auto;gap:10px;align-items:center;padding:5px 0}.hbar .bar{margin:0}
+.att{padding:8px 0;border-top:1px solid var(--line)}.stacked{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin-top:4px}
+.tt-scroll{overflow-x:auto;padding-top:2px}.tt{display:grid;gap:0 3px;grid-template-columns:40px repeat(var(--days),minmax(0,1fr));min-width:calc(var(--days)*92px + 40px);margin-bottom:10px}
+.tt .hd{text-align:center;font-weight:700;font-size:13px;padding-bottom:8px}.hours,.daycol{position:relative}
+.hours span{position:absolute;right:4px;font-size:11px;color:var(--muted);transform:translateY(-50%)}
+.daycol{background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 44px)}
+.block{position:absolute;overflow:hidden;text-align:left;padding:3px 5px;font-size:11px;line-height:1.25;background:var(--soft);border:1px solid var(--accent);border-radius:7px;display:flex;flex-direction:column;justify-content:flex-start}
+.block b{font-size:12px}.block .short,.block.narrow .full{display:none}.block.narrow .short{display:block}.block i{font-style:normal}.block.clash{border:2px solid var(--bad)}
+.calbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}.calbar b{font-size:16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal .wd{text-align:center;font-size:12px;font-weight:700;color:var(--muted)}
+.cell{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:3px;min-height:104px;min-width:0;padding:5px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.cal.week .cell{min-height:220px}.cal.week .tag{white-space:normal;overflow-wrap:anywhere}.cell.out{opacity:.45}.cell.sel{border:2px solid var(--accent);padding:4px}
+.num{font-weight:700;font-size:13px;align-self:flex-start;padding:0 6px;border-radius:9px}.today-cell .num{background:var(--accent);color:#fff}
+.tag{display:block;font-size:11px;line-height:1.35;padding:1px 5px;border-radius:5px;background:var(--soft);border-left:3px solid var(--accent);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tag.attended{border-color:var(--good)}.tag.skipped{border-color:var(--bad);color:var(--bad)}.tag.cancelled{border-color:var(--muted);color:var(--muted);text-decoration:line-through}
+.tag.unmarked{border-color:var(--warn)}.tag.ev{border:1px solid var(--warn);background:none}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}.legend .tag{display:inline-block}
+#log{height:calc(100vh - 300px);min-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.m{max-width:80%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.m.user{align-self:flex-end;background:var(--accent);color:#fff}.m.ai{align-self:flex-start;background:var(--soft)}.m.err{background:var(--bad);color:#fff}
+#draft{max-width:100%;width:100%;flex:none;white-space:normal;margin:0;display:block}#draft .row{gap:5px;padding:6px 0;border-bottom:1px solid var(--line)}#draft .flex{min-width:110px}#draft input,#draft select{padding:5px 6px}#draft button{margin:8px 6px 0 0}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);width:max-content;background:var(--text);color:var(--bg);padding:9px 16px;border-radius:12px;z-index:4;display:flex;gap:14px;align-items:center;max-width:92vw;white-space:pre-line}
+#toast.bad{background:var(--bad);color:#fff}#toast button{background:none;border:0;font-weight:700;text-decoration:underline}
+@media(max-width:760px){
+nav{inset:auto 0 0 0;width:auto;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--line);z-index:3}
+nav h1{display:none}nav button{flex:1;display:flex;flex-direction:column;align-items:center;padding:5px 0;font-size:11px;line-height:1.35}nav button span{font-size:18px}
+main{margin:0;padding:14px 12px calc(92px + env(safe-area-inset-bottom))}.cols{grid-template-columns:minmax(0,1fr)}
+input,select{font-size:16px}.ghost{padding:7px 11px}.x{padding:8px}.card{padding:14px}.hero{padding:14px 16px}.hero .r{text-align:left}
+.tt{gap:0 2px;grid-template-columns:28px repeat(var(--days),minmax(0,1fr));min-width:calc(var(--days)*48px + 28px)}.hours span{font-size:10px;right:2px}.block{padding:2px 1px 2px 3px;font-size:10px}.block b{font-size:10px}.block i,.block .room{display:none}.block.shared .full,.block.shared span,.block.long .full{display:none}.block.shared .short,.block.long .short{display:block}
+.cal{gap:2px}.cell{min-height:58px;padding:3px;border-radius:7px}.cell.sel{padding:2px}.tag{font-size:0;padding:0;height:5px;border-left:0;background:var(--accent)}
+.tag.attended{background:var(--good)}.tag.skipped{background:var(--bad)}.tag.cancelled{background:var(--muted)}.tag.unmarked,.tag.ev{background:var(--warn);border:0}.tag.ev{height:7px;width:7px;border-radius:50%}
+.cal.week .cell{min-height:110px}.legend .tag{font-size:11px;height:auto;padding:0 5px;width:auto;border-radius:5px;background:var(--soft);border-left:3px solid var(--accent)}.legend .tag.attended{border-color:var(--good)}.legend .tag.skipped{border-color:var(--bad)}.legend .tag.unmarked,.legend .tag.ev{border-color:var(--warn)}
+.lessons li{flex-wrap:wrap}.lessons .grow{flex-basis:100%}
+#assistant .card{display:flex;flex-direction:column;height:calc(100dvh - 150px - env(safe-area-inset-bottom))}#log{flex:1;height:auto;min-height:0}#chips{flex-wrap:nowrap;overflow-x:auto;flex:none}#chips button{white-space:nowrap}.m{max-width:90%}header .muted{font-size:13px;text-align:right}}
+</style></head><body>
+<nav><h1>Campus<span>Mate</span></h1>
+<button data-tab="today" class="on"><span>🏠</span> Today</button><button data-tab="assistant"><span>💬</span> Assistant</button><button data-tab="history"><span>📈</span> History</button><button data-tab="schedule"><span>📅</span> Schedule</button><button data-tab="settings"><span>⚙️</span> Settings</button></nav>
+<main><header><b id="title">Today</b><span class="muted" id="hdr"></span></header>
+<section id="today">
+  <form id="f-ask" style="flex-wrap:nowrap"><input class="flex" name="message" placeholder="Ask, or log: studied calc 45 min · spent 80 on lunch" aria-label="Ask or log" autocomplete="off" required><button class="btn">Go</button></form>
+  <div id="remark" class="card" hidden></div><div id="dash"></div></section>
+<section id="assistant" hidden>
+  <div class="card"><h2>AI assistant <span id="ai-status" class="muted"></span></h2>
+    <div id="log"></div>
+    <div id="chips" class="chips"><button class="ghost">What should I study tonight?</button><button class="ghost">When is my next exam?</button><button class="ghost">What homework is due?</button><button class="ghost">How was my week?</button><button class="ghost">/help</button><button class="ghost">/reset</button></div>
+    <form id="f-chat" style="flex-wrap:nowrap"><input class="flex" name="message" placeholder="Message…" aria-label="Message" autocomplete="off" required><button class="btn" id="send">Send</button></form></div></section>
+<section id="history" hidden></section><section id="schedule" hidden></section><section id="settings" hidden></section></main>
+<div id="toast" role="status" hidden></div>
+<script>
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],TABS={today:"Today",assistant:"Assistant",history:"History",schedule:"Schedule",settings:"Settings"};
+const CATS=["Food","Transport","Study","Shopping","Fun","Other"],PX=44;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hm=m=>m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`,pct=(v,g)=>g?Math.min(100,Math.round(v/g*100)):0;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const shift=(day,n)=>{const d=new Date(day+"T12:00");d.setDate(d.getDate()+n);return iso(d);};
+const nice=day=>new Date(day+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const when=n=>n==0?"today":n==1?"tomorrow":n<0?`${-n} day${n<-1?"s":""} late`:`in ${n} days`;
+const money=v=>esc(D.settings.currency)+(Number.isInteger(v)?v:v.toFixed(2));
+const icon=e=>({birthday:"🎂",exam:"📝",homework:"✏️"})[e.type]||"📌";
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+let draft=null,tab="today",D,H,DV,G,events=[],classes=[],busy=null,range=7,sel="",C,calView=store.get("calView")||"week",calDay="",timer=+store.get("timer")||0;
+const open={},editing={};   // editing[kind] = {item, day, view} of the thing whose form is being changed
+
+function toast(msg,bad,undo){
+  const t=$("#toast");t.className=bad?"bad":"";t.textContent=msg;
+  if(undo){const b=document.createElement("button");b.dataset.undo=1;b.textContent="Undo";t.append(b);}
+  t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,undo?7000:3000+msg.length*30);
+}
+async function api(method,path,body){
+  let r,j;
+  try{r=await fetch("/api/"+path,{method,headers:body?{"Content-Type":"application/json"}:{},body:body&&JSON.stringify(body)});j=await r.json();}
+  catch(e){toast("Can't reach CampusMate. Is it still running on your laptop?",true);throw e;}
+  if(!r.ok){toast(j.error,true);throw new Error(j.error);}
+  return j;
+}
+const li=(main,sub="",end="",cls="")=>`<li class="${cls}"><span class="grow">${main}${sub?`<small>${sub}</small>`:""}</span>${end}</li>`;
+const acts=(kind,id,view)=>`<button class="x" data-edit="${kind}|${id}|${view}" aria-label="Edit">✎</button><button class="x" data-del="${kind}|${id}|${view}" aria-label="Delete">×</button>`;
+const isEditing=(kind,view)=>editing[kind]?.view==view;
+const buttons=(kind,view,add="Add")=>`<button class="btn">${isEditing(kind,view)?"Save":add}</button>`+(isEditing(kind,view)?`<button type="button" class="ghost" data-cancel="${kind}">Cancel</button>`:"");
+
+// ---- subject picker: your classes, or anything typed under "Other"
+function subjectPicker(value="",id=""){
+  const known=!value||D.subject_names.includes(value);
+  return `<select name="subject"${id?` id="${id}"`:""} aria-label="Subject"><option value="">No subject</option>${D.subject_names.map(n=>`<option${n==value?" selected":""}>${esc(n)}</option>`).join("")}<option value="__other"${known?"":" selected"}>Other…</option></select><input name="custom" class="flex"${id?` id="${id}-custom"`:""} placeholder="Subject name" aria-label="Subject name" value="${known?"":esc(value)}"${known?" hidden":""}>`;
+}
+const pickedSubject=()=>{const s=$("#subject");return !s?"":s.value=="__other"?$("#subject-custom").value.trim():s.value;};
+function defaultSubject(){
+  const saved=store.get("subject");if(saved)return saved=="-"?"":saved;
+  const l=D.lessons.find(l=>l.state=="now")||D.lessons.find(l=>l.state=="next");return l?l.name:D.subject_names[0]||"";
+}
+
+// ---- entries, add forms and goal blocks (used by Today and by past days)
+function entryRows(kind,list,view){
+  if(!list.length)return "";
+  const key=view+":"+kind+":all",all=open[key]||list.length<=3;
+  const row=e=>kind=="study"?li(`<b>${hm(e.minutes)}</b> · ${esc(e.subject||"No subject")}`,esc(e.note),acts(kind,e.id,view))
+    :kind=="sport"?li(`<b>${e.minutes} min</b> · ${esc(e.activity||"Sport")}`,"",acts(kind,e.id,view))
+    :li(`<b>${money(e.amount)}</b> · ${esc(e.category)}`,esc(e.note),acts(kind,e.id,view));
+  return `<ul class="entries">${(all?list:list.slice(-3)).map(row).join("")}</ul>`+(list.length>3?`<button class="link" data-more="${key}">${all?"Show fewer":`Show all ${list.length} entries`}</button>`:"");
+}
+function logForm(kind,view){
+  const ed=isEditing(kind,view)?editing[kind].item:null,v=k=>esc(ed?.[k]??""),day=view=="day"?DV.date:D.date;
+  const minutes=`<input type="number" name="minutes" min="1" max="1440" placeholder="min" aria-label="Minutes" value="${v("minutes")}" required>`;
+  let fields;
+  if(kind=="study")fields=(view=="day"||ed?subjectPicker(ed?ed.subject:defaultSubject())+`<input name="note" class="flex" placeholder="Note (optional)" value="${v("note")}">`:"")+minutes;
+  else if(kind=="sport")fields=`<input class="flex" name="activity" placeholder="Activity" value="${v("activity")}">`+minutes;
+  else fields=`<select name="category" aria-label="Category">${CATS.map(c=>`<option${c==(ed?.category||open.category||"Food")?" selected":""}>${c}</option>`).join("")}</select><input class="flex" name="note" placeholder="What for?" value="${v("note")}"><input type="number" name="amount" min="0" step="0.01" placeholder="amount" aria-label="Amount" value="${v("amount")}" required>${!ed&&open.period?`<input type="hidden" name="period" value="${open.period}">`:""}`;
+  const dayField=ed||view=="today"?`<label class="inline">Day <input type="date" name="date" value="${day}" max="${D.date}"></label>`:`<input type="hidden" name="date" value="${day}">`;
+  return `<form data-log="${kind}" data-view="${view}">${fields}${dayField}${buttons(kind,view)}</form>`;
+}
+function goal(kind,title,view,total,target,shown,extra=""){
+  const key=view+":"+kind,form=open[key]||isEditing(kind,view);
+  const colour=kind=="expenses"?(total>target?"over":""):(total>=target?"ok":"");
+  return `<div class="goal"><div class="row"><b class="grow">${title}</b><span>${shown}</span>
+    <button class="ghost" data-open="${key}" aria-expanded="${!!form}">${form?"Close":"+ Add"}</button></div>
+    <div class="bar ${colour}"><i style="width:${pct(total,target)}%"></i></div>${extra}${form?logForm(kind,view):""}</div>`;
+}
+
+// ---- Today
+function clock(){const s=Math.floor((Date.now()-timer)/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;}
+function att(l,date,all){
+  const b=(status,cls,label)=>`<button class="ghost ${l.attendance==status?cls:""}" aria-pressed="${l.attendance==status}" data-att="${l.id}|${status}|${l.attendance}|${date}">${label}</button>`;
+  return b("attended","g","Attended")+b("skipped","r","Skipped")+(all?b("cancelled","g","No class"):"");
+}
+function hero(){
+  const d=D,w=d.weather,l=d.lessons.find(l=>l.state=="now")||d.lessons.find(l=>l.state=="next"),t=d.tomorrow[0];
+  return `<div class="hero"><div>${l?`<div class="label">${l.state=="now"?"Happening now":"Up next"}</div><div class="big">${esc(l.name)}</div>${l.start}–${l.end} ${esc(l.room)}`
+    :`<div class="label">Classes</div><div class="big">${d.lessons.length?"All done for today":"No classes today"}</div>${t?`Tomorrow starts with <b>${esc(t.name)}</b> at ${t.start}`:"Nothing tomorrow either 🎉"}`}</div>
+    <div class="r">${w.ok?`<div class="big">${w.icon} ${w.temp_now}°C</div><div class="${w.umbrella?"warn":""}"><b>${esc(w.message)}</b></div>
+    <span class="muted">${esc(w.condition)} · ${esc(w.city)} · ${w.temp_min}°–${w.temp_max}°${w.rain_hours.length?" · rain around "+w.rain_hours.slice(0,3).join(", "):""}</span>`:`<span class="muted">${esc(w.error)}</span>`}</div></div>`;
+}
+function classesCard(){
+  const line=D.lessons.map(l=>`<li class="${l.state}"><span class="time">${l.start}</span><span class="dot"></span><span class="grow"><b>${esc(l.name)}</b><small>until ${l.end}${l.room?" · "+esc(l.room):""}</small></span>${l.state=="now"||l.state=="done"||l.attendance?att(l,D.date):""}</li>`).join("");
+  const coming=[...D.events_today,...D.events_upcoming].map(e=>li(`${icon(e)} ${e.type=="exam"?`<b>${esc(e.title)}</b>`:esc(e.title)}`,nice(e.next_date),`<span class="nowrap ${e.type=="exam"&&e.days<=14?"warn":"muted"}">${when(e.days)}</span>`)).join("");
+  return `<div class="card"><h2>Today's classes</h2>${line?`<ul>${line}</ul>`:'<div class="muted">Nothing on the timetable.</div>'}
+    <h2 style="margin-top:18px">Exams and events</h2>${coming?`<ul>${coming}</ul>`:'<div class="muted">None coming up. Add exams in Schedule.</div>'}</div>`;
+}
+function subjectsCard(){
+  const list=D.subjects,shown=open.subjects?list:list.slice(0,4);
+  const rows=shown.map(s=>{const bits=[];
+    if(s.exam)bits.push(`<span class="${s.exam.days<=14?"warn":""}">📝 ${esc(s.exam.title)} ${when(s.exam.days)}</span>`);
+    if(s.homework)bits.push(`<span class="${s.due<0?"bad":""}">✏️ ${s.homework} to do${s.due<0?" (late)":""}</span>`);
+    if(s.held)bits.push("🎓 "+[["attended",s.attended],["skipped",s.skipped],["not marked",s.unmarked]].filter(x=>x[1]).map(([k,n])=>`${n} ${k}`).join(", "));
+    return li(`<b>${esc(s.name)}</b>`,bits.join(" · "),`<span class="nowrap">${hm(s.week_minutes)}</span>`);}).join("");
+  return `<div class="card"><h2>Your subjects <span class="muted">studied this week</span></h2>${list.length?`<ul>${rows}</ul>`:'<div class="muted">Add your classes in Schedule to see each subject here.</div>'}
+    ${D.other_study?`<small>Plus ${hm(D.other_study)} of other study.</small>`:""}${list.length>4?`<button class="link" data-more="subjects">${open.subjects?"Show fewer":`Show all ${list.length}`}</button>`:""}</div>`;
+}
+function homeworkCard(){
+  const h=D.homework,key="today:homework",ed=isEditing("homework","today")?editing.homework.item:null;
+  const row=e=>`<li><input type="checkbox" class="check" data-done="${e.id}" aria-label="Done: ${esc(e.title)}"${e.done?" checked":""}><span class="grow">${esc(e.title)}<small class="${!e.done&&e.days<0?"bad":""}">${e.subject?esc(e.subject)+" · ":""}due ${nice(e.date)}${e.done?"":" · "+when(e.days)}</small></span>${acts("homework",e.id,"today")}</li>`;
+  const form=open[key]||ed?`<form id="f-hw"><input class="flex" name="title" placeholder="What is the homework?" aria-label="Homework" value="${esc(ed?.title??"")}" required>${subjectPicker(ed?ed.subject:defaultSubject())}<label class="inline">Due <input type="date" name="date" value="${ed?ed.date:shift(D.date,7)}" required></label>${buttons("homework","today")}</form>`:"";
+  return `<div class="card"><h2>Homework <button class="ghost" data-open="${key}">${form?"Close":"+ Add"}</button></h2>
+    ${h.open.length?`<ul>${h.open.map(row).join("")}</ul>`:'<div class="muted">Nothing to do 🎉</div>'}
+    ${h.done.length?`<button class="link" data-more="done">${open.done?"Hide finished":`Finished (${h.done.length})`}</button>${open.done?`<ul class="finished">${h.done.map(row).join("")}</ul>`:""}`:""}${form}</div>`;
+}
+function goalsCard(){
+  const st=D.study,sp=D.sport,ex=D.expenses,at=D.attendance_week;
+  const quick=(kind,list)=>list.map(m=>`<button class="ghost" data-add="${kind}|${m}">+${m} min</button>`).join("");
+  const study=entryRows("study",st.entries,"today")+`<div class="row tight">${subjectPicker(defaultSubject(),"subject")}</div><div class="chips">${quick("study",[25,45,60])}${timer
+    ?`<button class="ghost g" data-timer="stop">■ Stop and save <span id="clock">${clock()}</span></button><button class="ghost" data-timer="cancel">Discard</button>`
+    :`<button class="ghost" data-timer="start">▶ Focus timer</button>`}</div>`;
+  const sport=entryRows("sport",sp.entries,"today")+(open["today:sport"]?`<div class="chips">${quick("sport",[15,30,60])}</div>`:"");
+  const prompt=ex.ask_night?["night","🌙 What did you spend tonight?"]:ex.ask_noon?["noon","🍱 What did you spend on lunch?"]:null;
+  const spending=(prompt&&!open["today:expenses"]?`<button class="link warn" data-prompt="${prompt[0]}">${prompt[1]}</button>`:ex.total>ex.budget?'<div class="bad">Over budget today</div>':"")+entryRows("expenses",ex.entries,"today");
+  return `<div class="card"><h2>Today's goals <button class="link" data-past style="padding:0">Past days →</button></h2>
+    ${goal("study","📚 Study","today",st.minutes,st.goal,`${hm(st.minutes)} / ${hm(st.goal)}`,study)}
+    ${goal("sport","🏃 Sport","today",sp.minutes,sp.goal,`${sp.minutes} / ${sp.goal} min`,sport)}
+    ${goal("expenses","💰 Spending","today",ex.total,ex.budget,`${money(ex.total)} / ${money(ex.budget)}`,spending)}
+    <div class="goal"><b>✅ Classes this week</b><div>${at.held?`<span class="good">${at.attended} attended</span> · <span class="bad">${at.skipped} skipped</span> · <span class="${at.unmarked?"warn":"muted"}">${at.unmarked} not marked</span>`:'<span class="muted">None held yet.</span>'}</div>
+    ${at.unmarked?`<button class="link" data-past>Mark past classes →</button>`:""}</div></div>`;
+}
+function today(){
+  const setup=D.subject_names.length?"":`<div class="card" style="margin-bottom:16px"><b>👋 Welcome!</b> Add your timetable in <button class="ghost" data-tab="schedule">Schedule</button> and set your city and goals in <button class="ghost" data-tab="settings">Settings</button>.</div>`;
+  $("#dash").innerHTML=setup+hero()+`<div class="today">${goalsCard()}${classesCard()}<div class="stack-col">${subjectsCard()}${homeworkCard()}</div></div>`;
+}
+
+// ---- History
+function chart(title,key,target,show,isBudget){
+  const days=H.days,max=Math.max(target,...days.map(d=>d[key]))*1.18||1,month=days.length>7;
+  return `<div class="card"><h2>${title} <span class="muted">┄ ${isBudget?"budget":"goal"} ${show(target)}</span></h2>
+    <div class="plot"><div class="goal-line" style="bottom:${target/max*100}%"></div>${days.map(d=>`<button class="col${d.date==sel?" sel":""}" data-day="${d.date}" title="${nice(d.date)}: ${show(d[key])}" aria-label="${nice(d.date)}: ${show(d[key])}">${!month&&d[key]?`<span>${show(d[key])}</span>`:""}<i class="${isBudget?(d[key]>target?"over":""):(d[key]>=target?"ok":"")}" style="height:${d[key]/max*100}%"></i></button>`).join("")}</div>
+    <div class="axis">${days.map((d,i)=>`<span>${month?((days.length-1-i)%7==0?+d.date.slice(8):""):d.weekday}</span>`).join("")}</div></div>`;
+}
+function breakdown(title,rows,show){
+  const max=rows[0]?.value||1;
+  return `<div class="card"><h2>${title}</h2>${rows.length?rows.map(r=>`<div class="hbar"><span>${esc(r.name)}</span><div class="bar"><i style="width:${r.value/max*100}%"></i></div><b>${show(r.value)}</b></div>`).join(""):'<div class="muted">Nothing logged in this period.</div>'}</div>`;
+}
+function attendanceCard(){
+  const rows=H.attendance.map(a=>`<div class="att"><div class="row"><b class="grow">${esc(a.name)}</b><span>${a.attended||a.skipped?`${a.attended} of ${a.attended+a.skipped} marked attended (${pct(a.attended,a.attended+a.skipped)}%)`:`<span class="muted">${a.held?"none marked yet":"not held yet"}</span>`}</span></div>
+    <div class="stacked"><i style="width:${pct(a.attended,a.held)}%;background:var(--good)"></i><i style="width:${pct(a.skipped,a.held)}%;background:var(--bad)"></i></div>
+    ${a.skipped||a.unmarked?`<small><span class="${a.skipped?"bad":""}">${a.skipped} skipped</span> · ${a.unmarked} not marked</small>`:""}</div>`).join("");
+  const since=D.settings.semester_start?`since ${nice(D.settings.semester_start)}`:"since each class was added";
+  const open_=H.attendance.reduce((n,a)=>n+a.unmarked,0);
+  return `<div class="card"><h2>Attendance per class <span class="muted">${since}</span></h2>${rows||'<div class="muted">No classes yet.</div>'}
+    ${open_?'<button class="ghost tight" data-markall>Mark all unmarked as attended</button>':""}
+    ${D.settings.semester_start?"":'<small>Set your semester start date in Settings to count the whole semester.</small>'}</div>`;
+}
+function dayLog(){
+  const v=DV;
+  const lessons=v.lessons.map(l=>li(`<b>${esc(l.name)}</b>`,`${l.start}–${l.end}${l.room?" · "+esc(l.room):""}`,att(l,v.date,true))).join("");
+  return `<div class="card" id="daylog" style="margin:10px 0 16px"><h2>Check or correct a day</h2>
+    <div class="row"><button class="ghost" data-shift="-1" aria-label="Day before">‹</button><input type="date" id="day" value="${v.date}" max="${D.date}" aria-label="Day to show"><button class="ghost" data-shift="1" aria-label="Day after"${v.date>=D.date?" disabled":""}>›</button><b>${nice(v.date)}</b></div>
+    <div class="cols"><div><h3>Classes</h3>${lessons?`<ul class="lessons">${lessons}</ul>`:'<div class="muted">No classes that day.</div>'}</div>
+    <div><h3>Logged</h3>
+      ${goal("study","📚 Study","day",v.study.minutes,v.study.goal,hm(v.study.minutes),entryRows("study",v.study.entries,"day"))}
+      ${goal("sport","🏃 Sport","day",v.sport.minutes,v.sport.goal,`${v.sport.minutes} min`,entryRows("sport",v.sport.entries,"day"))}
+      ${goal("expenses","💰 Spending","day",v.expenses.total,v.expenses.budget,money(v.expenses.total),entryRows("expenses",v.expenses.entries,"day"))}</div></div></div>`;
+}
+function historyView(){
+  const h=H,s=D.settings,sum=k=>Math.round(h.days.reduce((a,d)=>a+d[k],0)*100)/100;
+  const change=(now,before,less)=>{if(!before)return `<span class="muted">nothing in the ${h.days.length} days before</span>`;
+    const p=Math.round((now-before)/before*100);return `<span class="${(less?p<=0:p>=0)?"good":"bad"}">${p>=0?"▲":"▼"} ${Math.abs(p)}%</span> <span class="muted">vs the ${h.days.length} days before</span>`;};
+  const stat=(label,value,extra)=>`<div class="card"><div class="muted">${label}</div><div class="big">${value}</div>${extra}</div>`;
+  $("#history").innerHTML=`<div class="seg"><button data-range="7" class="${range==7?"on":""}">Week</button><button data-range="30" class="${range==30?"on":""}">Month</button></div>
+    <div class="stats">${stat("📚 Study",hm(sum("study")),change(sum("study"),h.previous.study))}${stat("🏃 Sport",sum("sport")+" min",change(sum("sport"),h.previous.sport))}
+    ${stat("💰 Spending",money(sum("spent")),change(sum("spent"),h.previous.spent,true))}${stat("🔥 Study streak",`${h.streak} day${h.streak==1?"":"s"}`,'<span class="muted">in a row at your goal</span>')}</div>
+    <div class="cols">${chart("📚 Study","study",s.study_goal_hours*60,hm)}${chart("🏃 Sport","sport",s.sport_goal_minutes,v=>v+"m")}${chart("💰 Spending","spent",s.daily_budget,money,true)}</div>
+    <small style="margin:6px 0 0">Tap a bar to check or correct that day.</small>${dayLog()}
+    <div class="cols">${breakdown("Study by subject",h.subjects,hm)}${breakdown("Spending by category",h.categories,money)}${attendanceCard()}</div>`;
+}
+
+// ---- Schedule
+const initials=name=>{const w=name.split(/\s+/);return w.length>1?w.map(p=>p[0].toUpperCase()).join(""):name.slice(0,4);};
+function grid(){
+  const g=G,height=(g.end-g.start)*PX,mins=t=>+t.slice(0,2)*60+ +t.slice(3);
+  return `<div class="tt-scroll"><div class="tt" style="--days:${g.days.length}"><span></span>${g.days.map(d=>`<span class="hd">${d.name}</span>`).join("")}
+    <div class="hours" style="height:${height}px">${Array.from({length:g.end-g.start+1},(_,i)=>`<span style="top:${i*PX}px">${g.start+i}:00</span>`).join("")}</div>
+    ${g.days.map(d=>`<div class="daycol" style="height:${height}px">${d.items.map(c=>`<button class="block${c.clash?" clash":""}${c.lanes>1?" shared":""}${c.lanes>2?" narrow":""}${c.name.length>16?" long":""}" data-block="${c.id}" title="${esc(c.name)} ${c.start}–${c.end} ${esc(c.room)}" style="top:${(mins(c.start)-g.start*60)*PX/60}px;height:${(mins(c.end)-mins(c.start))*PX/60}px;left:${100*c.lane/c.lanes}%;width:${100/c.lanes}%"><b class="full">${esc(c.name)}</b><b class="short">${esc(initials(c.name))}</b><span>${c.start}<i>–${c.end}</i></span>${c.room?`<span class="room">${esc(c.room)}</span>`:""}</button>`).join("")}</div>`).join("")}</div></div>
+    ${g.clashes.map(c=>`<div class="bad">⚠ ${esc(c)}</div>`).join("")}`;
+}
+const long_=day=>new Date(day+"T12:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+const stateOf=c=>c.attendance||(c.held?"unmarked":"");
+const WORD={attended:"✓ ",skipped:"✗ ",cancelled:"",unmarked:"? ","":""};
+function eventList(){
+  const past=e=>e.type!="birthday"&&e.days<0;
+  return [...events].sort((a,b)=>past(a)-past(b)||a.next_date.localeCompare(b.next_date))
+    .map(e=>li(`${icon(e)} ${esc(e.title)}${e.done?" ✓":""}`,`${e.subject?esc(e.subject)+" · ":""}${nice(e.next_date)}${past(e)&&!e.done?" · past":""}`,acts("events",e.id,"schedule"),past(e)?"past":"")).join("");
+}
+function eventForm(date){
+  const ev=isEditing("events","schedule")?editing.events.item:null,type=ev?.type??"exam";
+  return `<form id="f-events"><label>Type<select name="type">${[["exam","Exam"],["homework","Homework"],["event","Event"],["birthday","Birthday"]].map(([k,t])=>`<option value="${k}"${k==type?" selected":""}>${t}</option>`).join("")}</select></label>
+  <label class="flex">Title<input name="title" value="${esc(ev?.title??"")}" required></label><div class="field">Subject<div class="row">${subjectPicker(ev?.subject??"")}</div></div>
+  <label>Date<input type="date" name="date" value="${ev?.date??date}" required></label>${buttons("events","schedule")}</form>`;
+}
+function dayPanel(d){
+  const lessons=d.classes.map(c=>li(`<b>${esc(c.name)}</b>`,`${c.start}–${c.end}${c.room?" · "+esc(c.room):""}${c.held&&!c.attendance?' · <span class="warn">not marked</span>':""}`,
+    (c.held||c.attendance?att(c,d.date,true):"")+`<button class="x" data-block="${c.id}" aria-label="Change this weekly class" title="Change this weekly class">✎</button>`)).join("");
+  const things=d.events.map(e=>li(`${icon(e)} ${esc(e.title)}${e.done?" ✓":""}`,`${e.type}${e.subject?" · "+esc(e.subject):""}`,
+    (e.type=="homework"?`<label class="inline">Done <input type="checkbox" class="check" data-done="${e.id}"${e.done?" checked":""}></label>`:"")+acts("events",e.id,"schedule"))).join("");
+  const logged=[d.study&&`📚 ${hm(d.study)} study`,d.sport&&`🏃 ${d.sport} min sport`,d.spent&&`💰 ${money(d.spent)} spent`].filter(Boolean).join(" · ");
+  return `<div class="card" id="calpanel"><h2>${long_(d.date)}</h2>
+    <h3>Classes</h3>${lessons?`<ul class="lessons">${lessons}</ul>`:'<div class="muted">No classes.</div>'}
+    <h3>Exams, homework and events</h3>${things?`<ul>${things}</ul>`:'<div class="muted">Nothing on this day.</div>'}
+    ${eventForm(d.date)}
+    ${d.date<=C.today?`<h3>Logged</h3><div class="muted">${logged||"Nothing logged."}</div><button class="link" data-history="${d.date}">Edit study, sport and spending →</button>`:""}</div>`;
+}
+function calendar(){
+  const month=C.view=="month",a=C.attendance,chosen=C.days.find(d=>d.date==C.date);
+  const head=month?new Date(C.date+"T12:00").toLocaleDateString("en-GB",{month:"long",year:"numeric"}):`${nice(C.days[0].date)} – ${nice(C.days[6].date)}`;
+  const cell=d=>{
+    const tags=[...d.events.map(e=>`<span class="tag ev">${icon(e)} ${esc(e.title)}</span>`),
+      ...d.classes.map(c=>`<span class="tag ${stateOf(c)}">${WORD[stateOf(c)]}${month?"":c.start+" "}${esc(c.name)}</span>`)];
+    const shown=month&&tags.length>4?3:tags.length;
+    return `<button class="cell${d.inside?"":" out"}${d.date==C.date?" sel":""}${d.date==C.today?" today-cell":""}" data-cday="${d.date}" aria-label="${long_(d.date)}: ${d.classes.length} classes, ${d.events.length} events">
+      <span class="num">${d.day}</span>${tags.slice(0,shown).join("")}${tags.length>shown?`<small>+${tags.length-shown} more</small>`:""}</button>`;};
+  return `<div class="card" style="margin-bottom:16px"><div class="calbar"><button class="ghost" data-calstep="-1" aria-label="Earlier">‹</button><button class="ghost" data-calstep="0">Today</button><button class="ghost" data-calstep="1" aria-label="Later">›</button><b class="grow">${head}</b>
+    <span>${a.held||a.cancelled?`<span class="good">${a.attended} attended</span> · <span class="bad">${a.skipped} skipped</span> · <span class="${a.unmarked?"warn":"muted"}">${a.unmarked} not marked</span>`:'<span class="muted">No classes held yet</span>'}</span></div>
+    <div class="cal ${C.view}">${DAYS.map(n=>`<span class="wd">${n.slice(0,3)}</span>`).join("")}${C.days.map(cell).join("")}</div>
+    <div class="legend"><span class="tag attended">✓ attended</span><span class="tag skipped">✗ skipped</span><span class="tag unmarked">? not marked</span><span class="tag">upcoming class</span><span class="tag ev">exam or event</span></div></div>
+    ${dayPanel(chosen)}`;
+}
+function stepCalendar(n){
+  if(!n)return D.date;
+  if(calView=="week")return shift(calDay,7*n);
+  const d=new Date(calDay+"T12:00");d.setDate(1);d.setMonth(d.getMonth()+n);
+  const same=iso(d).slice(0,7)==D.date.slice(0,7);return same?D.date:iso(d);
+}
+function schedule(){
+  const seg=`<div class="seg" style="margin-bottom:12px">${[["week","Week"],["month","Month"],["timetable","Timetable"]].map(([k,t])=>`<button data-cal="${k}" class="${calView==k?"on":""}">${t}</button>`).join("")}</div>`;
+  if(calView!="timetable"){if(C&&C.view==calView)$("#schedule").innerHTML=seg+calendar();return;}
+  const ed=isEditing("classes","schedule")?editing.classes.item:null,v=k=>esc(ed?.[k]??"");
+  const day=ed?.day??(new Date(D.date+"T12:00").getDay()+6)%7,list=eventList();
+  $("#schedule").innerHTML=seg+`<div class="card" style="margin-bottom:16px"><h2>Weekly timetable <span class="muted">tap a class to change it</span></h2>${grid()}
+  <form id="f-classes"><label class="flex">Class name<input name="name" value="${v("name")}" required></label><label>Day<select name="day">${DAYS.map((n,i)=>`<option value="${i}"${i==day?" selected":""}>${n}</option>`).join("")}</select></label>
+  <label>Start<input type="time" name="start" value="${v("start")}" required></label><label>End<input type="time" name="end" value="${v("end")}" required></label><label class="flex">Room (optional)<input name="room" value="${v("room")}"></label>
+  ${buttons("classes","schedule","Add class")}${ed?`<button type="button" class="ghost" data-del="classes|${ed.id}|schedule">Delete</button>`:""}</form></div>
+  <div class="card"><h2>Exams, homework, events and birthdays</h2>${list?`<ul>${list}</ul>`:'<div class="muted">None yet.</div>'}
+  ${eventForm("")}</div>`;
+}
+
+// ---- Settings
+function settings(){
+  const s=D.settings,f=(k,t,a="")=>`<label style="margin-bottom:10px">${t}<input name="${k}" value="${esc(s[k])}" ${a}></label>`;
+  $("#settings").innerHTML=`<div class="cols"><div class="card"><h2>Settings</h2><form id="f-settings" style="display:block;margin:0">
+  ${f("city","City (for weather)","required")}${f("semester_start","Semester start (for attendance)",'type="date"')}${f("study_goal_hours","Study goal (hours a day)",'type="number" step="0.5" min="0.5" max="16"')}${f("sport_goal_minutes","Sport goal (minutes a day)",'type="number" min="5" max="600"')}
+  ${f("skip_limit","Skips allowed per subject (leave empty if unsure)",'type="number" min="0" max="99"')}
+  ${f("daily_budget","Daily budget",'type="number" min="0"')}${f("currency","Currency symbol",'maxlength="4"')}<button class="btn">Save</button></form>
+  <p class="muted">Your data stays on this computer, in data.json. A copy is kept for each of the last 14 days in the backups folder.</p><button class="ghost" data-quit>Quit CampusMate</button><small>Closing the browser tab quits it too.</small></div></div>`;
+}
+
+// ---- AI assistant
+const format=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+function bubble(cls,text){const m=document.createElement("div");m.className="m "+cls;m.innerHTML=format(text);$("#log").append(m);$("#log").scrollTop=1e9;return m;}
+async function chatLoad(){
+  const c=await api("GET","chat");$("#log").innerHTML="";
+  if(!c.messages.length)bubble("ai","Hi! I know your classes, exams, homework and what you've logged. Ask me anything, or log things like “studied calc 45 min”.");
+  c.messages.forEach(m=>bubble(m.role=="user"?"user":"ai",m.content));
+  draftCard();
+  $("#ai-status").textContent=c.running?`${c.model} · Ollama connected`:"Ollama not running (logging still works)";
+}
+async function say(text){
+  if(busy)return;busy=new AbortController();$("#send").textContent="Stop";bubble("user",text);const out=bubble("ai","…");
+  try{
+    const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text}),signal:busy.signal});
+    const j=await r.json();out.innerHTML=format(j.reply||j.error);if(j.error)out.className="m err";
+    if(text.startsWith("/reset")){$("#log").innerHTML="";$("#log").append(out);dropDraft();}
+    if(j.classes?.length){syncDraft();draft=[...(draft||[]),...j.classes];store.set("draft",JSON.stringify(draft));}
+    draftCard();
+    $("#log").scrollTop=1e9;refresh();
+  }catch(e){if(e.name=="AbortError")out.textContent="(stopped)";else{out.className="m err";out.textContent="Connection lost.";}}
+  finally{busy=null;$("#send").textContent="Send";}
+}
+
+// classes, exams and homework read from the chat: shown for checking, saved only by the Add button
+function draftCard(){
+  $("#draft")?.remove();if(!draft)return;
+  const box=document.createElement("form");box.id="draft";box.className="m ai";
+  const fields=r=>r.kind=="class"||r.kind=="change"?`<input name="name" class="flex" value="${esc(r.name)}" aria-label="Class name"${r.kind=="change"?" readonly":""}><select name="day" aria-label="Day"><option value="">Day?</option>${DAYS.map((d,n)=>`<option value="${n}"${r.day===n?" selected":""}>${d.slice(0,3)}</option>`).join("")}</select><input type="time" name="start" value="${r.start}" aria-label="Start"><input type="time" name="end" value="${r.end}" aria-label="End"><input name="room" size="7" value="${esc(r.room)}" placeholder="Room" aria-label="Room">`
+    :r.number!==undefined?`<select name="type" aria-label="Type">${[["study","study (min)"],["sport","sport (min)"],["expenses","spending"]].map(([k,t])=>`<option value="${k}"${(r.type||r.kind)==k?" selected":""}>${t}</option>`).join("")}</select><input type="number" name="number" min="0" step="any" value="${r.number}" aria-label="Minutes or amount"><input name="what" class="flex" value="${esc(r.what)}" placeholder="What" aria-label="What"><input type="date" name="date" value="${r.date}" max="${D.date}" aria-label="Date">`
+    :`<select name="type" aria-label="Type">${["exam","homework","birthday","event"].map(k=>`<option${(r.type||r.kind)==k?" selected":""}>${k}</option>`).join("")}</select><input name="title" class="flex" value="${esc(r.title)}" aria-label="Title"><input name="subject" size="12" value="${esc(r.subject)}" placeholder="Subject" aria-label="Subject"><input type="date" name="date" value="${r.date}" aria-label="Date">`;
+  box.innerHTML=draft.map((r,i)=>`<div class="row" data-row="${i}" style="width:100%"><input type="checkbox" class="check" name="add" aria-label="Add this one"${r.add?" checked":""}>${fields(r)}${r.notes.length?`<small class="warn" style="width:100%">⚠ ${esc(r.notes.join(" · "))}</small>`:""}</div>`).join("")+'<button class="btn">Save</button><button type="button" class="ghost" data-discard>Discard</button>';
+  $("#log").append(box);$("#log").scrollTop=1e9;
+}
+// what was typed into the list is kept when the chat is redrawn, the tab changes or the page reloads
+function syncDraft(){
+  if(!draft)return;
+  if($("#draft"))draftRows().forEach((r,i)=>Object.assign(draft[i],r,"day" in r?{day:r.day===""?null:+r.day}:{}));
+  store.set("draft",JSON.stringify(draft));
+}
+const dropDraft=()=>{draft=null;store.set("draft","");draftCard();};
+const draftRows=()=>$$("#draft [data-row]").map(d=>Object.fromEntries([...d.querySelectorAll("[name]")].map(i=>[i.name,i.type=="checkbox"?i.checked:i.value])));
+
+// ---- wiring
+function render(){
+  $("#hdr").textContent=`${D.weekday}, ${new Date(D.date+"T12:00").toLocaleDateString("en-GB",{day:"numeric",month:"long"})} · ${D.now}`;
+  today();$("#remark").textContent="💬 "+D.remark;$("#remark").hidden=false;
+  if(tab=="history"&&H)historyView();
+  if(tab=="schedule"&&G)schedule();
+  if(tab=="settings")settings();
+}
+async function refresh(){
+  D=await api("GET","dashboard");
+  if(tab=="history"){sel=sel||shift(D.date,-1);[H,DV]=await Promise.all([api("GET","history?days="+range),api("GET","day?date="+sel)]);}
+  if(tab=="schedule"){calDay=calDay||D.date;
+    [G,events,classes,C]=await Promise.all([api("GET","grid"),api("GET","events"),api("GET","classes"),
+      calView=="timetable"?null:api("GET",`calendar?view=${calView}&date=${calDay}`)]);}
+  render();
+}
+async function show(t){
+  syncDraft();tab=t;
+  $$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab==t));
+  for(const k in TABS)$("#"+k).hidden=k!=t;
+  $("#title").textContent=TABS[t];history.replaceState(null,"","#"+t);scrollTo(0,0);
+  if(t!="assistant")return refresh();
+  fetch("/api/warm",{method:"POST"}).catch(()=>{});   // load the model while the question is being typed
+  if(!busy){await chatLoad();$("#f-chat").message.focus();}
+}
+function focusForm(kind,view){
+  const f=$(kind=="homework"?"#f-hw":kind=="events"?"#f-events":kind=="classes"?"#f-classes":`[data-log="${kind}"][data-view="${view}"]`);
+  if(!f)return;f.scrollIntoView({block:"center"});f.querySelector("input:not([type=hidden]),select").focus();
+}
+function take(form){const i=form.message,t=i.value.trim();i.value="";return t;}
+document.addEventListener("submit",async e=>{
+  e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+  if(v.subject=="__other")v.subject=v.custom;delete v.custom;
+  if(f.id=="draft"){const rows=draftRows().filter(r=>r.add);if(!rows.length)return toast("Tick at least one row",true);
+    if(rows.some(r=>Object.entries(r).some(([k,v])=>v===""&&!["room","what","subject"].includes(k))))return toast("Fill in what's missing first",true);
+    const r=await api("POST","apply",{rows:draft.flatMap((d,i)=>draftRows()[i].add?[{kind:d.kind,id:d.id,...draftRows()[i]}]:[])});
+    dropDraft();await chatLoad();await refresh();toast(`Saved ${r.added}`,false,true);}
+  else if(f.id=="f-chat"){if(busy)return;const t=take(f);if(t)say(t);}
+  else if(f.id=="f-ask"){
+    const text=v.message.trim();if(!text)return;
+    const q=text.startsWith("/")?{}:await api("POST","quick",{message:text.slice(0,200)});
+    if(!q.bad)f.message.value="";
+    if(q.logged){toast(q.logged,q.bad);await refresh();}
+    else if(!busy){await show("assistant");say(text);}
+  }
+  else if(f.id=="f-settings"){await api("POST","settings",v);toast("Settings saved");await refresh();}
+  else if(f.dataset.log){
+    const kind=f.dataset.log,view=f.dataset.view,old=isEditing(kind,view)?editing[kind]:null;
+    if(kind=="study"&&view=="today"&&!old)v.subject=pickedSubject();
+    const r=await api(old?"PUT":"POST",old?`log/${kind}/${old.item.id}?date=${old.day}`:"log/"+kind,v);
+    delete editing[kind];delete open[view+":"+kind];open.period=open.category="";
+    toast(r.insight||(v.date&&v.date!=D.date?`Saved to ${nice(v.date)}`:"Saved"));
+    await refresh();
+  }else{   // homework, events and classes
+    const path=f.id=="f-classes"?"classes":"events",kind=f.id=="f-hw"?"homework":path,view=f.id=="f-hw"?"today":"schedule";
+    if(f.id=="f-hw")v.type="homework";
+    const old=isEditing(kind,view)?editing[kind].item:null;
+    const r=await api(old?"PUT":"POST",old?`${path}/${old.id}`:path,v);
+    delete editing[kind];delete open["today:homework"];
+    toast(r.warning||(old?"Saved":"Added"));
+    await refresh();
+  }
+});
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;const k=b.dataset;
+  if(k.discard!==undefined){dropDraft();await api("POST","discard",{});await chatLoad();}
+  else if(k.tab)show(k.tab);
+  else if(b.id=="send"&&busy){e.preventDefault();busy.abort();}
+  else if(b.closest("#chips"))say(b.textContent);
+  else if(k.open){const[view,kind]=k.open.split(":");
+    if(open[k.open]||isEditing(kind,view)){delete open[k.open];delete editing[kind];}else open[k.open]=true;
+    open.period=open.category="";render();if(open[k.open])focusForm(kind,view);}
+  else if(k.more){open[k.more]=!open[k.more];render();}
+  else if(k.cancel){delete editing[k.cancel];delete open["today:homework"];render();}
+  else if(k.edit){const[kind,id,view]=k.edit.split("|");
+    const list=kind=="homework"?[...D.homework.open,...D.homework.done]:kind=="events"?events:(view=="day"?DV:D)[kind].entries;
+    editing[kind]={item:list.find(x=>x.id==id),day:view=="day"?DV.date:D.date,view};render();focusForm(kind,view);}
+  else if(k.block){editing.classes={item:classes.find(x=>x.id==k.block),view:"schedule"};calView="timetable";render();focusForm("classes");}
+  else if(k.cal){calView=k.cal;store.set("calView",calView);delete editing.events;delete editing.classes;await refresh();}
+  else if(k.cday){calDay=k.cday;delete editing.events;await refresh();$("#calpanel").scrollIntoView({behavior:"smooth",block:"nearest"});}
+  else if(k.calstep){calDay=stepCalendar(+k.calstep);delete editing.events;await refresh();}
+  else if(k.history){sel=k.history;await show("history");$("#daylog").scrollIntoView();}
+  else if(k.att){const[id,status,current,date]=k.att.split("|");await api("POST","log/attendance",{class_id:id,status:current==status?"":status,date});await refresh();}
+  else if(k.add){const[kind,m]=k.add.split("|"),form=$(`[data-log="${kind}"][data-view="today"]`);
+    const r=await api("POST","log/"+kind,{minutes:m,date:form?.date.value||D.date,subject:kind=="study"?pickedSubject():"",activity:form?.activity?.value||""});
+    toast(r.insight||`Added ${m} min`);await refresh();}
+  else if(k.del){const[kind,id,view]=k.del.split("|");
+    const path=["homework","events"].includes(kind)?"events/"+id:kind=="classes"?"classes/"+id:`log/${kind}/${id}?date=${view=="day"?DV.date:D.date}`;
+    await api("DELETE",path);delete editing[kind];await refresh();toast("Deleted",false,true);}
+  else if(k.undo){$("#toast").hidden=true;await api("POST","undo");await refresh();}
+  else if(k.timer){
+    if(k.timer=="start")timer=Date.now();
+    else{const mins=Math.min(1440,Math.round((Date.now()-timer)/60000));
+      if(k.timer=="stop"){if(mins<1)toast("Less than a minute, nothing saved.");
+        else{const r=await api("POST","log/study",{minutes:mins,subject:pickedSubject(),note:"Focus timer"});toast(r.insight||`Saved ${mins} min of study`);}}
+      timer=0;}
+    store.set("timer",timer||"");await refresh();}
+  else if(k.markall!==undefined){const r=await api("POST","attendance/all");await refresh();
+    toast(r.marked?`Marked ${r.marked} as attended`:"No finished classes to mark",false,r.marked>0);}
+  else if(k.quit!==undefined){OPEN.close();await api("POST","shutdown",{});document.body.innerHTML='<p style="padding:40px">CampusMate has stopped. You can close this tab.</p>';for(let i=setInterval(()=>{},9999);i;i--)clearInterval(i);}
+  else if(k.range){range=+k.range;await refresh();}
+  else if(k.day){sel=k.day;await refresh();$("#daylog").scrollIntoView({behavior:"smooth"});}
+  else if(k.shift){const next=shift(DV.date,+k.shift);if(next<=D.date){sel=next;await refresh();}}
+  else if(k.past!==undefined){sel=shift(D.date,-1);await show("history");$("#daylog").scrollIntoView();}
+  else if(k.prompt){open["today:expenses"]=true;open.period=k.prompt;open.category="Food";render();focusForm("expenses","today");}
+});
+document.addEventListener("change",async e=>{
+  const t=e.target;
+  if(t.name=="subject"&&t.tagName=="SELECT"){const other=t.nextElementSibling;other.hidden=t.value!="__other";
+    if(t.id=="subject")store.set("subject",t.value=="__other"?other.value||"":t.value||"-");}
+  else if(t.dataset.done){await api("PUT","events/"+t.dataset.done,{done:t.checked});await refresh();if(t.checked)toast("Marked done ✓");}
+  else if(t.id=="day"&&t.value){sel=t.value>D.date?D.date:t.value;await refresh();}
+});
+document.addEventListener("change",e=>{if(e.target.closest("#draft"))syncDraft();});
+document.addEventListener("input",e=>{if(e.target.closest("#draft"))syncDraft();if(e.target.id=="subject-custom")store.set("subject",e.target.value);});
+document.addEventListener("keydown",e=>{
+  if(e.key=="/"&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();show("today").then(()=>$("#f-ask").message.focus());}
+});
+// don't redraw while someone is typing or changing something
+const typing=()=>document.activeElement.closest("form")||/^(subject|subject-custom|day)$/.test(document.activeElement.id)||Object.keys(editing).length||$$("section:not([hidden]) input:not([type=checkbox])").some(i=>i.value!=i.defaultValue);
+const OPEN=new EventSource("/api/alive");   // held open: the app quits when the last page is closed
+setInterval(()=>{if(timer&&$("#clock"))$("#clock").textContent=clock();},1000);
+setInterval(()=>{if(tab!="assistant"&&!typing())refresh()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tab!="assistant"&&!typing())refresh()});   // fresh after coming back to the tab
+try{draft=JSON.parse(store.get("draft"))}catch(e){}
+const start=location.hash.slice(1);
+refresh().then(()=>{if(TABS[start]&&start!="today")show(start);});
+</script></body></html>
